@@ -1,0 +1,12 @@
+.{
+    .name = .termoil,
+    .version = "0.0.0",
+    .fingerprint = 0x249c585e3087bd10,
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
