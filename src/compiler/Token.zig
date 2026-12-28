@@ -12,6 +12,7 @@ pub const Tag = enum {
     /// a break in between two paragraphs, represented by two
     /// successive newlines
     paragraph_break,
+    eof,
 };
 
 /// return the raw value of a token from the given source
