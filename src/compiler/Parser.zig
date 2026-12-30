@@ -56,7 +56,54 @@ pub fn parse(gpa: Allocator, src: [:0]const u8) error{OutOfMemory}!Ast {
     };
 }
 
+fn peek(p: *Parser) Token {
+    return p.tokens[p.pos];
+}
+
+fn next(p: *Parser) Token {
+    defer p.pos += 1;
+    return p.tokens[p.pos];
+}
+
+fn expect(p: *Parser, tag: Token.Tag) ?Token {
+    if (p.peek().tag != tag) return null;
+    return p.next();
+}
+
+fn parseText(p: *Parser) error{OutOfMemory}!*Node {
+    const start = p.pos;
+    while (p.peek().tag == .text) {
+        _ = p.next();
+    }
+    const end = p.pos;
+    return Node.create(p.arena, .{
+        .text = .{
+            .start = start,
+            .end = end,
+        }
+    });
+}
+
 fn parseRoot(p: *Parser) error{OutOfMemory}!*Node {
-    _ = p;
-    @panic("TODO");
+    var nodes: ArrayList(*Node) = .empty;
+
+    while (p.tokens[p.pos].tag != .eof) {
+        const n = switch (p.peek().tag) {
+            .text => try p.parseText(),
+            .paragraph_break => blk: {
+                const t = p.next();
+                break :blk try Node.create(p.arena, .{ 
+                    .paragraph_break = t 
+                });
+            },
+            else => @panic("TODO"),
+        };
+        try nodes.append(p.arena, n);
+    }
+
+    const root = try Node.create(p.arena, .{
+        .document = try nodes.toOwnedSlice(p.arena),
+    });
+
+    return root;
 }
