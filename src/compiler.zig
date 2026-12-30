@@ -10,6 +10,7 @@ const std = @import("std");
 const Allocator = std.mem.Allocator;
 
 pub fn compile(gpa: Allocator, src: [:0]const u8) CompileError!Ast {
-    _ = gpa; _ = src;
-    @panic("TODO");
+    const ast = try Parser.parse(gpa, src);
+    // TODO : modify the ast; expand calls and optimize
+    return ast;
 }

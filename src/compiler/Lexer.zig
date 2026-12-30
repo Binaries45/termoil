@@ -26,6 +26,7 @@ pub fn next(l: *Lexer) Token {
             0 => t.tag = .eof,
             ' ', '\t', '\r' => {
                 l.pos += 1;
+                t.start = l.pos;
                 continue :sw .start;
             },
             '\n' => {
@@ -36,6 +37,7 @@ pub fn next(l: *Lexer) Token {
                 t.tag = .text;
                 continue :sw .text;
             },
+            else => continue :sw .invalid,
         },
         .invalid => {
             @panic("unbind your parry");
@@ -45,7 +47,10 @@ pub fn next(l: *Lexer) Token {
                 l.pos += 1;
                 t.tag = .paragraph_break;
             },
-            else => continue :sw .start,
+            else => {
+                t.start = l.pos;
+                continue :sw .start;
+            },
         },
         .text => {
             l.pos += 1;
