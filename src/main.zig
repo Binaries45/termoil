@@ -13,4 +13,6 @@ pub fn main(init: std.process.Init) !void {
 
     var ast = try compiler.compile(init.gpa, input);
     defer ast.deinit();
+
+    // TODO : generate layout
 }
